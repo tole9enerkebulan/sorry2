@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Прости меня ❤️</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #ff6a88 0%, #ff99ac 100%);
+    overflow: hidden;
+    position: relative;
+}
+
+.container {
+    text-align: center;
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    padding: 40px 30px;
+    border-radius: 30px;
+    color: white;
+    width: 90%;
+    max-width: 550px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+    animation: containerAppear 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+h1 {
+    font-size: 40px;
+    margin-bottom: 25px;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+p {
+    font-size: 20px;
+    line-height: 1.7;
+    font-weight: 300;
+}
+
+.mainBtn, .answerBtn {
+    border: none;
+    cursor: pointer;
+    font-weight: 600;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), 
+                box-shadow 0.3s ease, 
+                background-color 0.3s ease, 
+                opacity 0.4s ease;
+}
+
+.mainBtn {
+    margin-top: 35px;
+    padding: 16px 45px;
+    border-radius: 50px;
+    background: white;
+    color: #ff4f8b;
+    font-size: 20px;
+}
+
+.mainBtn:hover {
+    transform: scale(1.06);
+    box-shadow: 0 8px 25px rgba(255, 79, 139, 0.4);
+}
+
+#question {
+    display: none;
+    margin-top: 35px;
+}
+
+.buttons-group {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+    margin-top: 20px;
+}
+
+.answerBtn {
+    padding: 14px 40px;
+    border-radius: 40px;
+    font-size: 18px;
+}
+
+#yes {
+    background: #ff4f8b;
+    color: white;
+}
+
+#yes:hover {
+    transform: scale(1.1);
+    box-shadow: 0 8px 25px rgba(255, 79, 139, 0.5);
+}
+
+/* Кнопка "Нет" с плавным отскоком */
+#no {
+    background: rgba(255, 255, 255, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    color: white;
+    transition: left 0.15s ease-out, top 0.15s ease-out;
+    z-index: 100; /* Чтобы всегда была поверх других элементов при побеге */
+}
+
+#result {
+    display: none;
+    margin-top: 30px;
+    font-size: 24px;
+    line-height: 1.6;
+}
+
+.fade-in-up {
+    animation: fadeInUp 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+@keyframes containerAppear {
+    from { opacity: 0; transform: scale(0.96) translateY(20px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.heart {
+    position: fixed;
+    bottom: -50px;
+    pointer-events: none;
+    will-change: transform, opacity;
+    animation: fly linear infinite;
+}
+
+@keyframes fly {
+    0% { transform: translateY(0) translateX(0) scale(0.5) rotate(0deg); opacity: 0; }
+    15% { opacity: 0.6; }
+    85% { opacity: 0.6; }
+    100% { transform: translateY(-115vh) translateX(var(--wobble)) scale(1.3) rotate(var(--rotate)); opacity: 0; }
+}
+</style>
+
+</head>
+<body>
+
+<div class="container">
+
+    <h1>❤️ Прости меня ❤️</h1>
+
+    <p>
+        Да я знаю я не такой идеальный и хороший человек на свете, прости меня за это. Я честно стараюсь быть для тебя идеальным<br><br>
+        Ты — самый дорогой человек для меня.
+        Я искренне раскаиваюсь и очень надеюсь,
+        что ты сможешь меня простить.
+        <br><br>
+        Я люблю тебя всем сердцем. ❤️
+    </p>
+
+    <button class="mainBtn" onclick="showQuestion(this)">
+        Нажми сюда ❤️
+    </button>
+
+    <div id="question">
+        <h2 style="margin-bottom: 20px; font-weight: 400;">🥺 Ты простишь меня?</h2>
+        <div class="buttons-group">
+            <button id="yes" class="answerBtn" onclick="yesAnswer()">
+                💗 Да
+            </button>
+            <button id="no" class="answerBtn">
+                🩶 Нет
+            </button>
+        </div>
+    </div>
+
+    <div id="result"></div>
+
+</div>
+
+<script>
+let isEvasionActive = false; // Флаг для включения убегания кнопки
+
+function showQuestion(btn){
+    btn.style.opacity = '0';
+    btn.style.pointerEvents = 'none';
+    
+    setTimeout(() => {
+        btn.style.display = 'none';
+        const questionBlock = document.getElementById("question");
+        questionBlock.style.display = "block";
+        questionBlock.classList.add("fade-in-up");
+        
+        // Включаем логику убегания только после появления вопроса
+        setTimeout(() => { isEvasionActive = true; }, 600);
+    }, 400);
+}
+
+function yesAnswer(){
+    isEvasionActive = false; // Отключаем беготню, если нажали "Да"
+    
+    const questionBlock = document.getElementById("question");
+    questionBlock.style.opacity = '0';
+    questionBlock.style.transition = 'opacity 0.4s ease';
+
+    setTimeout(() => {
+        questionBlock.style.display = "none";
+        const resultBlock = document.getElementById("result");
+        
+        resultBlock.innerHTML = `
+            ❤️🥹<br><br>
+            <strong>Спасибо, любимая!</strong><br><br>
+            Я обещаю стать лучше и каждый день<br>
+            делать всё, чтобы видеть твою улыбку.
+            <br><br>
+            Я очень сильно тебя люблю. 🌹❤️
+        `;
+        
+        resultBlock.style.display = "block";
+        resultBlock.classList.add("fade-in-up");
+    }, 400);
+}
+
+const noBtn = document.getElementById("no");
+
+// Магнитный эффект: отслеживаем движение мыши по всему документу
+document.addEventListener("mousemove", (e) => {
+    if (!isEvasionActive) return;
+
+    const rect = noBtn.getBoundingClientRect();
+    
+    // Вычисляем координаты центра кнопки
+    const btnCenterX = rect.left + rect.width / 2;
+    const btnCenterY = rect.top + rect.height / 2;
+
+    // Вычисляем расстояние от курсора до центра кнопки
+    const distanceX = btnCenterX - e.clientX;
+    const distanceY = btnCenterY - e.clientY;
+    const distance = Math.sqrt(distanceX * distanceX + distanceY * distanceY);
+
+    // Если курсор подошел ближе чем на 120 пикселей - кнопка пугается
+    if (distance < 120) {
+        
+        // Меняем позиционирование при первом сближении
+        if (noBtn.style.position !== "fixed") {
+            noBtn.style.left = rect.left + "px";
+            noBtn.style.top = rect.top + "px";
+            noBtn.style.position = "fixed";
+        }
+
+        // Отталкиваем кнопку по вектору направления от курсора
+        let newX = rect.left + (distanceX / distance) * 70; 
+        let newY = rect.top + (distanceY / distance) * 70;
+
+        // Границы экрана, чтобы кнопка не убежала за пределы
+        const maxX = window.innerWidth - rect.width - 20;
+        const maxY = window.innerHeight - rect.height - 20;
+
+        // Если кнопка упирается в край, делаем искусственный рикошет
+        if (newX < 20) newX = 20 + Math.random() * 80;
+        if (newX > maxX) newX = maxX - Math.random() * 80;
+        if (newY < 20) newY = 20 + Math.random() * 80;
+        if (newY > maxY) newY = maxY - Math.random() * 80;
+
+        // Применяем новые координаты
+        noBtn.style.left = newX + "px";
+        noBtn.style.top = newY + "px";
+    }
+});
+
+function createHeart() {
+    const heartEl = document.createElement("div");
+    heartEl.className = "heart";
+    
+    const hearts = ["❤️", "💖", "💝", "💕", "🌸"];
+    heartEl.innerHTML = hearts[Math.floor(Math.random() * hearts.length)];
+
+    heartEl.style.left = Math.random() * 100 + "vw";
+    heartEl.style.fontSize = (16 + Math.random() * 24) + "px";
+    
+    const duration = 6 + Math.random() * 6;
+    heartEl.style.animationDuration = duration + "s";
+    
+    const wobble = (Math.random() * 160 - 80) + "px";
+    const rotate = (Math.random() * 360) + "deg";
+    heartEl.style.setProperty('--wobble', wobble);
+    heartEl.style.setProperty('--rotate', rotate);
+
+    document.body.appendChild(heartEl);
+
+    setTimeout(() => {
+        heartEl.remove();
+    }, duration * 1000);
+}
+
+setInterval(createHeart, 300);
+</script>
+
+</body>
+</html>
